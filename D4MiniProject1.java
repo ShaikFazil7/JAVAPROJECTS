@@ -17,9 +17,7 @@ public class D4MiniProject1 {
         int choice;
 
         do {
-            System.out.println("\n====================================");
-            System.out.println("       STUDENT MANAGEMENT SYSTEM");
-            System.out.println("====================================");
+            System.out.println("STUDENT MANAGEMENT SYSTEM");
             System.out.println("1. Add Student");
             System.out.println("2. Display All Students");
             System.out.println("3. Search Student");
@@ -31,7 +29,6 @@ public class D4MiniProject1 {
             System.out.println("9. Display Student Statistics");
             System.out.println("10. Sort Student Names");
             System.out.println("11. Exit");
-            System.out.println("====================================");
 
             System.out.print("Enter Your Choice: ");
             choice = sc.nextInt();
@@ -120,29 +117,29 @@ public class D4MiniProject1 {
 
     static void displayStudents() {
 
-        System.out.println("\n--------- STUDENT RECORDS ---------");
+        System.out.println("\n  STUDENT RECORDS ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");
             return;
         }
 
-        System.out.printf("%-20s %-10s%n", "Student Name", "Marks");
-        System.out.println("----------------------------------");
+        System.out.println("Student Name");
+        System.out.println("Marks");
 
         for (int i = 0; i < studentNames.size(); i++) {
-            System.out.printf("%-20s %-10d%n",
-                    studentNames.get(i),
-                    studentMarks.get(i));
+
+                System.out.println("Names : " + studentNames.get(i));
+                System.out.println("Marks : " + studentMarks.get(i));
+
         }
 
-        System.out.println("----------------------------------");
         System.out.println("Total Students: " + studentNames.size());
     }
 
     static void searchStudent() {
 
-        System.out.println("\n--------- SEARCH STUDENT ---------");
+        System.out.println("\n SEARCH STUDENT ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");
@@ -167,7 +164,7 @@ public class D4MiniProject1 {
 
     static void updateStudentMarks() {
 
-        System.out.println("\n--------- UPDATE MARKS ---------");
+        System.out.println("\n UPDATE MARKS ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");
@@ -207,7 +204,7 @@ public class D4MiniProject1 {
 
     static void removeStudent() {
 
-        System.out.println("\n--------- REMOVE STUDENT ---------");
+        System.out.println("\n REMOVE STUDENT ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");
@@ -232,7 +229,7 @@ public class D4MiniProject1 {
 
     static void addAttendance() {
 
-        System.out.println("\n--------- ADD ATTENDANCE ---------");
+        System.out.println("\n ADD ATTENDANCE ");
 
         if (studentNames.isEmpty()) {
             System.out.println("Please add students first.");
@@ -272,7 +269,7 @@ public class D4MiniProject1 {
 
     static void displayAttendance() {
 
-        System.out.println("\n--------- ATTENDANCE LIST ---------");
+        System.out.println("\n ATTENDANCE LIST ");
 
         if (attendanceList.isEmpty()) {
             System.out.println("No students are present.");
@@ -283,14 +280,13 @@ public class D4MiniProject1 {
             System.out.println((i + 1) + ". " + attendanceList.get(i));
         }
 
-        System.out.println("-----------------------------------");
         System.out.println("Total Present Students: "
                 + attendanceList.size());
     }
 
     static void removeAttendance() {
 
-        System.out.println("\n--------- REMOVE ATTENDANCE ---------");
+        System.out.println("\n REMOVE ATTENDANCE ");
 
         if (attendanceList.isEmpty()) {
             System.out.println("Attendance list is empty.");
@@ -310,7 +306,7 @@ public class D4MiniProject1 {
 
     static void displayStatistics() {
 
-        System.out.println("\n--------- STUDENT STATISTICS ---------");
+        System.out.println("\n STUDENT STATISTICS ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");
@@ -342,7 +338,7 @@ public class D4MiniProject1 {
 
     static void sortStudentNames() {
 
-        System.out.println("\n--------- SORT STUDENT NAMES ---------");
+        System.out.println("\n SORT STUDENT NAMES ");
 
         if (studentNames.isEmpty()) {
             System.out.println("No student records available.");

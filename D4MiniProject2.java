@@ -25,7 +25,7 @@ public class D4MiniProject2 {
         int choice;
 
         do {
-            System.out.println("       PRODUCT INVENTORY SYSTEM");
+            System.out.println("PRODUCT INVENTORY SYSTEM");
             System.out.println("1. Add Product");
             System.out.println("2. Display All Products");
             System.out.println("3. Search Product");
@@ -178,12 +178,11 @@ public class D4MiniProject2 {
             return;
         }
 
-        System.out.printf("%-8s %-18s %-18s %-12s %-10s%n",
-                "ID",
-                "Product",
-                "Category",
-                "Price",
-                "Quantity");
+        System.out.println("Id");
+        System.out.println("Product");
+        System.out.println("Category");
+        System.out.println("Price");
+        System.out.println("Quantity");
 
 
         for (Integer id : inventory.keySet()) {
@@ -193,7 +192,14 @@ public class D4MiniProject2 {
             double price = productPrices.get(id);
             int quantity = inventory.get(id);
 
-            System.out.printf("%-8d %-18s %-18s %-12.2f %-10d%n", id, name, category, price, quantity);
+
+            System.out.println("ID : " + id);
+            System.out.println("Name : " + name);
+            System.out.println("Category : " + category);
+            System.out.println("Price : " + price);
+            System.out.println("Quantity : " + quantity);
+
+
         }
 
         System.out.println("Total Products: " + inventory.size());
@@ -201,7 +207,7 @@ public class D4MiniProject2 {
 
     static void searchProduct() {
 
-        System.out.println("\n--------- SEARCH PRODUCT ---------");
+        System.out.println("\nSEARCH PRODUCT");
 
         System.out.print("Enter Product ID: ");
         int id = sc.nextInt();
@@ -373,7 +379,7 @@ public class D4MiniProject2 {
 
     static void displaySortedCategories() {
 
-        System.out.println("\n--------- SORTED CATEGORIES ----------");
+        System.out.println("\n SORTED CATEGORIES ");
 
         if (categories.isEmpty()) {
             System.out.println("No categories available.");
