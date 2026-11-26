@@ -129,12 +129,12 @@ class LibraryMember
         return contactNumber;
     }
     
-    public void setMemberName()
+    public void setMemberName(String memberName)
     {
         this.memberName=memberName;
     }
 
-    public void setContactNumber()
+    public void setContactNumber(String contactNumber)
     {
         this.contactNumber=contactNumber;
     }
@@ -288,6 +288,11 @@ class IssueRecord
         return active;
     }
 
+    public boolean isActive()
+    {
+        return active;
+    }
+
     public String getStatus()
     {
         return active ? "Issued" : "Returned" ;
@@ -307,22 +312,22 @@ class IssueRecord
         System.out.println("BookName : " + bookName);
         System.out.println("Status : " + getStatus());
         System.out.println("IssueDate : " + issueDate);
-        System.out.println("Returned Date : " + returnDate == null ? "-": returnDate.toString());
+        System.out.println("Returned Date : " + (returnDate == null ? "-" : returnDate.toString()));
     }
 }
 
-abstract class LibraryOperator 
+interface LibraryOperator
 {
-    abstract void addBook(Book Book);
+    void addBook(Book book);
 
-    abstract void displayBooks();
+    void displayBooks();
 
-    abstract void issueBook(int bookid , int memberid);
+    void issueBook(int bookid , int memberid);
 
-    abstract void returnBook(int bookid , int memberid);
+    void returnBook(int bookid , int memberid);
 }
 
-class Library extends LibraryMember
+class Library implements LibraryOperator
 {
     private ArrayList<Book> books = new ArrayList<>();
     private ArrayList<LibraryMember> members = new ArrayList<>();
@@ -340,7 +345,7 @@ class Library extends LibraryMember
 
     @Override 
 
-    void addBook(Book book)
+    public void addBook(Book book)
     {
         if(bookMap.containsKey(book.getBookId()))
         {
@@ -365,7 +370,7 @@ class Library extends LibraryMember
     }
     @Override 
 
-    void displayBooks()
+    public void displayBooks()
     {
         if(books.isEmpty())
         {
@@ -415,13 +420,19 @@ class Library extends LibraryMember
 
     public int generateMemberId()
     {
-        return nextMemberId;
+        int memberId = nextMemberId;
+        nextMemberId++;
+        return memberId;
     }
 
 
     public void registerMember(LibraryMember member)
     {
-        member.add(member);
+        if (findMember(member.getMemberId()) != null) {
+            System.out.println("Error: A member with ID " + member.getMemberId() + " already exists!");
+            return;
+        }
+        members.add(member);
          System.out.println("\nMember Registered Successfully! Member ID: " + member.getMemberId());
     }
 
@@ -474,7 +485,7 @@ class Library extends LibraryMember
 
      @Override
      
-    void issueBook(int bookId, int memberId) {
+    public void issueBook(int bookId, int memberId) {
         LibraryMember member = findMember(memberId);
         if (member == null) {
             System.out.println("Error: Member with ID " + memberId + " does not exist.");
@@ -508,7 +519,7 @@ class Library extends LibraryMember
 
      @Override
 
-    void returnBook(int bookId, int memberId) {
+    public void returnBook(int bookId, int memberId) {
         IssueRecord record = findActiveRecord(memberId, bookId);
         if (record == null) {
             System.out.println("Error: No active issue record found for this member and book.");
