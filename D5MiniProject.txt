@@ -1,0 +1,1563 @@
+    DROP DATABASE IF EXISTS shopping_management;
+Query OK, 0 rows affected, 1 warning (0.05 sec)
+
+     CREATE DATABASE shopping_management;
+Query OK, 1 row affected (0.05 sec)
+
+mysql> SHOW DATABASES;
++---------------------+
+| Database            |
++---------------------+
+| college             |
+| college_management  |
+| food                |
+| forms               |
+| information_schema  |
+| jwt                 |
+| jwt_db              |
+| mysql               |
+| office              |
+| performance_schema  |
+| shopping_management |
+| stud_db             |
++---------------------+
+12 rows in set (0.05 sec)
+
+mysql> USE shopping_management;
+Database changed
+mysql> CREATE TABLE products (
+    ->     product_id      INT            PRIMARY KEY,
+    ->     product_name    VARCHAR(100)   NOT NULL UNIQUE,
+    ->     category        VARCHAR(50)    NOT NULL,
+    ->     price           DECIMAL(10,2)  NOT NULL CHECK (price > 0),
+    ->     stock_quantity  INT            NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
+    ->     supplier        VARCHAR(100),
+    ->     created_date    DATE           NOT NULL DEFAULT (CURRENT_DATE)
+    -> );
+Query OK, 0 rows affected (0.07 sec)
+
+mysql> CREATE TABLE customers (
+    ->     customer_id        INT           PRIMARY KEY,
+    ->     customer_name      VARCHAR(100)  NOT NULL,
+    ->     email              VARCHAR(100)  NOT NULL UNIQUE,
+    ->     city               VARCHAR(50)   NOT NULL,
+    ->     age                INT           CHECK (age >= 18),
+    ->     registration_date  DATE          NOT NULL DEFAULT (CURRENT_DATE)
+    -> );
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> CREATE TABLE sales (
+    ->     sale_id       INT            PRIMARY KEY,
+    ->     customer_id   INT            NOT NULL,
+    ->     product_id    INT            NOT NULL,
+    ->     quantity      INT            NOT NULL CHECK (quantity > 0),
+    ->     total_amount  DECIMAL(10,2)  NOT NULL CHECK (total_amount >= 0),
+    ->     payment_mode  VARCHAR(30)    NOT NULL DEFAULT 'Cash',
+    ->     sale_date     DATE           NOT NULL
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> SHOW TABLES;
++-------------------------------+
+| Tables_in_shopping_management |
++-------------------------------+
+| customers                     |
+| products                      |
+| sales                         |
++-------------------------------+
+3 rows in set (0.00 sec)
+
+mysql> DESCRIBE products;
++----------------+---------------+------+-----+-----------+-------------------+
+| Field          | Type          | Null | Key | Default   | Extra             |
++----------------+---------------+------+-----+-----------+-------------------+
+| product_id     | int           | NO   | PRI | NULL      |                   |
+| product_name   | varchar(100)  | NO   | UNI | NULL      |                   |
+| category       | varchar(50)   | NO   |     | NULL      |                   |
+| price          | decimal(10,2) | NO   |     | NULL      |                   |
+| stock_quantity | int           | NO   |     | 0         |                   |
+| supplier       | varchar(100)  | YES  |     | NULL      |                   |
+| created_date   | date          | NO   |     | curdate() | DEFAULT_GENERATED |
++----------------+---------------+------+-----+-----------+-------------------+
+7 rows in set (0.00 sec)
+
+mysql> DESCRIBE customers;
++-------------------+--------------+------+-----+-----------+-------------------+
+| Field             | Type         | Null | Key | Default   | Extra             |
++-------------------+--------------+------+-----+-----------+-------------------+
+| customer_id       | int          | NO   | PRI | NULL      |                   |
+| customer_name     | varchar(100) | NO   |     | NULL      |                   |
+| email             | varchar(100) | NO   | UNI | NULL      |                   |
+| city              | varchar(50)  | NO   |     | NULL      |                   |
+| age               | int          | YES  |     | NULL      |                   |
+| registration_date | date         | NO   |     | curdate() | DEFAULT_GENERATED |
++-------------------+--------------+------+-----+-----------+-------------------+
+6 rows in set (0.00 sec)
+
+mysql> DESCRIBE sales;
++--------------+---------------+------+-----+---------+-------+
+| Field        | Type          | Null | Key | Default | Extra |
++--------------+---------------+------+-----+---------+-------+
+| sale_id      | int           | NO   | PRI | NULL    |       |
+| customer_id  | int           | NO   |     | NULL    |       |
+| product_id   | int           | NO   |     | NULL    |       |
+| quantity     | int           | NO   |     | NULL    |       |
+| total_amount | decimal(10,2) | NO   |     | NULL    |       |
+| payment_mode | varchar(30)   | NO   |     | Cash    |       |
+| sale_date    | date          | NO   |     | NULL    |       |
++--------------+---------------+------+-----+---------+-------+
+7 rows in set (0.00 sec)
+
+mysql> INSERT INTO products VALUES
+    -> (1,  'Smartphone X1',        'Electronics',     24999.00,  25, 'TechWorld Suppliers', '2025-01-01'),
+    -> (2,  'Laptop Pro 15',        'Electronics',     55999.00,  12, 'TechNova Pvt Ltd',    '2025-01-01'),
+    -> (3,  'Wireless Headphones',  'Electronics',      3499.00,  40, 'SoundTech India',     '2025-01-02'),
+    -> (4,  'Smart Watch',          'Electronics',      6999.00,   8, 'TechWorld Suppliers', '2025-01-03'),
+    -> (5,  'Bluetooth Speaker',    'Electronics',      2499.00,  30, 'SoundTech India',     '2025-01-05'),
+    -> (6,  'Office Chair',         'Furniture',        7499.00,  15, 'HomeComfort Ltd',     '2025-01-06'),
+    -> (7,  'Study Table',          'Furniture',        5999.00,   6, 'HomeComfort Ltd',     '2025-01-06'),
+    -> (8,  'Sofa Set',             'Furniture',       32999.00,   4, 'Royal Furnishings',   '2025-01-08'),
+    -> (9,  'Mens T-Shirt',         'Clothing',          799.00, 100, 'FashionHub',          '2025-01-10'),
+    -> (10, 'Womens Jeans',         'Clothing',         1999.00,  60, 'FashionHub',          '2025-01-10'),
+    -> (11, 'Running Shoes',        'Footwear',         2999.00,  35, 'SportsGear Co',       '2025-01-12'),
+    -> (12, 'Water Bottle',         'Home & Kitchen',    499.00, 150, 'HomeEssentials',      '2025-01-15'),
+    -> (13, 'Mixer Grinder',        'Home & Kitchen',   3999.00,   9, 'HomeEssentials',      '2025-01-15'),
+    -> (14, 'Notebook Pack',        'Stationery',        299.00, 200, 'PaperPlus',           '2025-01-18');
+Query OK, 14 rows affected (0.05 sec)
+Records: 14  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO customers VALUES
+    -> (1,  'Arjun Reddy',    'arjun.reddy@mail.com',    'Hyderabad',  28, '2025-01-02'),
+    -> (2,  'Anita Sharma',   'anita.sharma@mail.com',   'Bangalore',  25, '2025-01-03'),
+    -> (3,  'Bhavya Rao',     'bhavya.rao@mail.com',     'Chennai',    32, '2025-01-05'),
+    -> (4,  'Chetan Kumar',   'chetan.kumar@mail.com',   'Mysore',     22, '2025-01-07'),
+    -> (5,  'Divya Nair',     'divya.nair@mail.com',     'Kochi',      29, '2025-01-09'),
+    -> (6,  'Aman Gupta',     'aman.gupta@mail.com',     'Bangalore',  35, '2025-01-11'),
+    -> (7,  'Farhan Ali',     'farhan.ali@mail.com',     'Hyderabad',  27, '2025-01-13'),
+    -> (8,  'Gayatri Iyer',   'gayatri.iyer@mail.com',   'Chennai',    24, '2025-01-15'),
+    -> (9,  'Harish Patel',   'harish.patel@mail.com',   'Mumbai',     41, '2025-01-17'),
+    -> (10, 'Isha Verma',     'isha.verma@mail.com',     'Delhi',      30, '2025-01-19'),
+    -> (11, 'Karthik Menon',  'karthik.menon@mail.com',  'Mysore',     26, '2025-01-21'),
+    -> (12, 'Lakshmi Devi',   'lakshmi.devi@mail.com',   'Vijayawada', 38, '2025-01-23'),
+    -> (13, 'Manoj Singh',    'manoj.singh@mail.com',    'Pune',       45, '2025-01-25'),
+    -> (14, 'Neha Joshi',     'neha.joshi@mail.com',     'Mumbai',     23, '2025-01-27');
+Query OK, 14 rows affected (0.05 sec)
+Records: 14  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO customers (customer_id, customer_name, email, city, age)
+    -> VALUES (15, 'Rahul Das', 'rahul.das@mail.com', 'Kolkata', 33);
+Query OK, 1 row affected (0.05 sec)
+
+mysql> INSERT INTO sales VALUES
+    -> (1,  1,  1,  1, 24999.00, 'UPI',          '2025-01-05'),
+    -> (2,  2,  3,  2,  6998.00, 'Credit Card',  '2025-01-12'),
+    -> (3,  3,  2,  1, 55999.00, 'Net Banking',  '2025-01-20'),
+    -> (4,  4,  9,  3,  2397.00, 'Cash',         '2025-02-02'),
+    -> (5,  5,  6,  1,  7499.00, 'Debit Card',   '2025-02-10'),
+    -> (6,  6,  4,  2, 13998.00, 'UPI',          '2025-02-18'),
+    -> (7,  7,  10, 2,  3998.00, 'UPI',          '2025-02-25'),
+    -> (8,  8,  5,  1,  2499.00, 'Credit Card',  '2025-03-03'),
+    -> (9,  9,  8,  1, 32999.00, 'Net Banking',  '2025-03-09'),
+    -> (10, 10, 11, 2,  5998.00, 'Debit Card',   '2025-03-15'),
+    -> (11, 11, 12, 6,  2994.00, 'Cash',         '2025-03-22'),
+    -> (12, 12, 7,  1,  5999.00, 'UPI',          '2025-04-01'),
+    -> (13, 13, 3,  1,  3499.00, 'Credit Card',  '2025-04-08'),
+    -> (14, 1,  12, 4,  1996.00, 'UPI',          '2025-04-14'),
+    -> (15, 2,  1,  1, 24999.00, 'Credit Card',  '2025-04-20'),
+    -> (16, 3,  9,  2,  1598.00, 'UPI',          '2025-05-02'),
+    -> (17, 4,  5,  2,  4998.00, 'Cash',         '2025-05-09'),
+    -> (18, 6,  10, 3,  5997.00, 'Debit Card',   '2025-05-16'),
+    -> (19, 7,  11, 1,  2999.00, 'UPI',          '2025-05-23'),
+    -> (20, 9,  6,  2, 14998.00, 'Net Banking',  '2025-06-01'),
+    -> (21, 10, 3,  1,  3499.00, 'UPI',          '2025-06-07'),
+    -> (22, 11, 9,  5,  3995.00, 'Cash',         '2025-06-14'),
+    -> (23, 5,  12, 3,  1497.00, 'UPI',          '2025-06-21'),
+    -> (24, 8,  2,  1, 55999.00, 'Credit Card',  '2025-06-28');
+Query OK, 24 rows affected (0.03 sec)
+Records: 24  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO sales (sale_id, customer_id, product_id, quantity, total_amount, sale_date)
+    -> VALUES (25, 1, 9, 2, 1598.00, '2025-07-05');
+Query OK, 1 row affected (0.04 sec)
+
+mysql> SELECT * FROM products;
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 | FashionHub          | 2025-01-10   |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 | FashionHub          | 2025-01-10   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers;
++-------------+---------------+------------------------+------------+------+-------------------+
+| customer_id | customer_name | email                  | city       | age  | registration_date |
++-------------+---------------+------------------------+------------+------+-------------------+
+|           1 | Arjun Reddy   | arjun.reddy@mail.com   | Hyderabad  |   28 | 2025-01-02        |
+|           2 | Anita Sharma  | anita.sharma@mail.com  | Bangalore  |   25 | 2025-01-03        |
+|           3 | Bhavya Rao    | bhavya.rao@mail.com    | Chennai    |   32 | 2025-01-05        |
+|           4 | Chetan Kumar  | chetan.kumar@mail.com  | Mysore     |   22 | 2025-01-07        |
+|           5 | Divya Nair    | divya.nair@mail.com    | Kochi      |   29 | 2025-01-09        |
+|           6 | Aman Gupta    | aman.gupta@mail.com    | Bangalore  |   35 | 2025-01-11        |
+|           7 | Farhan Ali    | farhan.ali@mail.com    | Hyderabad  |   27 | 2025-01-13        |
+|           8 | Gayatri Iyer  | gayatri.iyer@mail.com  | Chennai    |   24 | 2025-01-15        |
+|           9 | Harish Patel  | harish.patel@mail.com  | Mumbai     |   41 | 2025-01-17        |
+|          10 | Isha Verma    | isha.verma@mail.com    | Delhi      |   30 | 2025-01-19        |
+|          11 | Karthik Menon | karthik.menon@mail.com | Mysore     |   26 | 2025-01-21        |
+|          12 | Lakshmi Devi  | lakshmi.devi@mail.com  | Vijayawada |   38 | 2025-01-23        |
+|          13 | Manoj Singh   | manoj.singh@mail.com   | Pune       |   45 | 2025-01-25        |
+|          14 | Neha Joshi    | neha.joshi@mail.com    | Mumbai     |   23 | 2025-01-27        |
+|          15 | Rahul Das     | rahul.das@mail.com     | Kolkata    |   33 | 2026-11-27        |
++-------------+---------------+------------------------+------------+------+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM sales;
++---------+-------------+------------+----------+--------------+--------------+------------+
+| sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------+-------------+------------+----------+--------------+--------------+------------+
+|       1 |           1 |          1 |        1 |     24999.00 | UPI          | 2025-01-05 |
+|       2 |           2 |          3 |        2 |      6998.00 | Credit Card  | 2025-01-12 |
+|       3 |           3 |          2 |        1 |     55999.00 | Net Banking  | 2025-01-20 |
+|       4 |           4 |          9 |        3 |      2397.00 | Cash         | 2025-02-02 |
+|       5 |           5 |          6 |        1 |      7499.00 | Debit Card   | 2025-02-10 |
+|       6 |           6 |          4 |        2 |     13998.00 | UPI          | 2025-02-18 |
+|       7 |           7 |         10 |        2 |      3998.00 | UPI          | 2025-02-25 |
+|       8 |           8 |          5 |        1 |      2499.00 | Credit Card  | 2025-03-03 |
+|       9 |           9 |          8 |        1 |     32999.00 | Net Banking  | 2025-03-09 |
+|      10 |          10 |         11 |        2 |      5998.00 | Debit Card   | 2025-03-15 |
+|      11 |          11 |         12 |        6 |      2994.00 | Cash         | 2025-03-22 |
+|      12 |          12 |          7 |        1 |      5999.00 | UPI          | 2025-04-01 |
+|      13 |          13 |          3 |        1 |      3499.00 | Credit Card  | 2025-04-08 |
+|      14 |           1 |         12 |        4 |      1996.00 | UPI          | 2025-04-14 |
+|      15 |           2 |          1 |        1 |     24999.00 | Credit Card  | 2025-04-20 |
+|      16 |           3 |          9 |        2 |      1598.00 | UPI          | 2025-05-02 |
+|      17 |           4 |          5 |        2 |      4998.00 | Cash         | 2025-05-09 |
+|      18 |           6 |         10 |        3 |      5997.00 | Debit Card   | 2025-05-16 |
+|      19 |           7 |         11 |        1 |      2999.00 | UPI          | 2025-05-23 |
+|      20 |           9 |          6 |        2 |     14998.00 | Net Banking  | 2025-06-01 |
+|      21 |          10 |          3 |        1 |      3499.00 | UPI          | 2025-06-07 |
+|      22 |          11 |          9 |        5 |      3995.00 | Cash         | 2025-06-14 |
+|      23 |           5 |         12 |        3 |      1497.00 | UPI          | 2025-06-21 |
+|      24 |           8 |          2 |        1 |     55999.00 | Credit Card  | 2025-06-28 |
+|      25 |           1 |          9 |        2 |      1598.00 | Cash         | 2025-07-05 |
++---------+-------------+------------+----------+--------------+--------------+------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products;
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 | FashionHub          | 2025-01-10   |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 | FashionHub          | 2025-01-10   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT product_name, price FROM products;
++---------------------+----------+
+| product_name        | price    |
++---------------------+----------+
+| Smartphone X1       | 24999.00 |
+| Laptop Pro 15       | 55999.00 |
+| Wireless Headphones |  3499.00 |
+| Smart Watch         |  6999.00 |
+| Bluetooth Speaker   |  2499.00 |
+| Office Chair        |  7499.00 |
+| Study Table         |  5999.00 |
+| Sofa Set            | 32999.00 |
+| Mens T-Shirt        |   799.00 |
+| Womens Jeans        |  1999.00 |
+| Running Shoes       |  2999.00 |
+| Water Bottle        |   499.00 |
+| Mixer Grinder       |  3999.00 |
+| Notebook Pack       |   299.00 |
++---------------------+----------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT DISTINCT category FROM products;
++----------------+
+| category       |
++----------------+
+| Electronics    |
+| Furniture      |
+| Clothing       |
+| Footwear       |
+| Home & Kitchen |
+| Stationery     |
++----------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE price > 5000;
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1 | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15 | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          4 | Smart Watch   | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          6 | Office Chair  | Furniture   |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table   | Furniture   |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set      | Furniture   | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+6 rows in set (0.05 sec)
+
+mysql> SELECT * FROM products WHERE price < 2000;
++------------+---------------+----------------+---------+----------------+----------------+--------------+
+| product_id | product_name  | category       | price   | stock_quantity | supplier       | created_date |
++------------+---------------+----------------+---------+----------------+----------------+--------------+
+|          9 | Mens T-Shirt  | Clothing       |  799.00 |            100 | FashionHub     | 2025-01-10   |
+|         10 | Womens Jeans  | Clothing       | 1999.00 |             60 | FashionHub     | 2025-01-10   |
+|         12 | Water Bottle  | Home & Kitchen |  499.00 |            150 | HomeEssentials | 2025-01-15   |
+|         14 | Notebook Pack | Stationery     |  299.00 |            200 | PaperPlus      | 2025-01-18   |
++------------+---------------+----------------+---------+----------------+----------------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics';
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE stock_quantity < 10;
++------------+---------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name  | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------+----------------+----------+----------------+---------------------+--------------+
+|          4 | Smart Watch   | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          7 | Study Table   | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set      | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|         13 | Mixer Grinder | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
++------------+---------------+----------------+----------+----------------+---------------------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics' AND price > 10000;
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1 | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15 | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE category = 'Electronics' OR category = 'Furniture';
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|          6 | Office Chair        | Furniture   |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table         | Furniture   |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set            | Furniture   | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products WHERE NOT category = 'Clothing';
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products  WHERE product_name LIKE 'S%';
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+|          4 | Smart Watch   | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          1 | Smartphone X1 | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          8 | Sofa Set      | Furniture   | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          7 | Study Table   | Furniture   |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products  WHERE product_name LIKE '%e';
++------------+--------------+----------------+---------+----------------+-----------------+--------------+
+| product_id | product_name | category       | price   | stock_quantity | supplier        | created_date |
++------------+--------------+----------------+---------+----------------+-----------------+--------------+
+|          7 | Study Table  | Furniture      | 5999.00 |              6 | HomeComfort Ltd | 2025-01-06   |
+|         12 | Water Bottle | Home & Kitchen |  499.00 |            150 | HomeEssentials  | 2025-01-15   |
++------------+--------------+----------------+---------+----------------+-----------------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products  WHERE product_name LIKE '%Phone%';
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE customer_name LIKE 'A%';
++-------------+---------------+-----------------------+-----------+------+-------------------+
+| customer_id | customer_name | email                 | city      | age  | registration_date |
++-------------+---------------+-----------------------+-----------+------+-------------------+
+|           1 | Arjun Reddy   | arjun.reddy@mail.com  | Hyderabad |   28 | 2025-01-02        |
+|           2 | Anita Sharma  | anita.sharma@mail.com | Bangalore |   25 | 2025-01-03        |
+|           6 | Aman Gupta    | aman.gupta@mail.com   | Bangalore |   35 | 2025-01-11        |
++-------------+---------------+-----------------------+-----------+------+-------------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE city IN ('Bangalore', 'Chennai', 'Mysore');
++-------------+---------------+------------------------+-----------+------+-------------------+
+| customer_id | customer_name | email                  | city      | age  | registration_date |
++-------------+---------------+------------------------+-----------+------+-------------------+
+|           2 | Anita Sharma  | anita.sharma@mail.com  | Bangalore |   25 | 2025-01-03        |
+|           3 | Bhavya Rao    | bhavya.rao@mail.com    | Chennai   |   32 | 2025-01-05        |
+|           4 | Chetan Kumar  | chetan.kumar@mail.com  | Mysore    |   22 | 2025-01-07        |
+|           6 | Aman Gupta    | aman.gupta@mail.com    | Bangalore |   35 | 2025-01-11        |
+|           8 | Gayatri Iyer  | gayatri.iyer@mail.com  | Chennai   |   24 | 2025-01-15        |
+|          11 | Karthik Menon | karthik.menon@mail.com | Mysore    |   26 | 2025-01-21        |
++-------------+---------------+------------------------+-----------+------+-------------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products  WHERE price BETWEEN 1000 AND 10000;
++------------+---------------------+----------------+---------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price   | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+---------+----------------+---------------------+--------------+
+|          3 | Wireless Headphones | Electronics    | 3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics    | 6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics    | 2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|          6 | Office Chair        | Furniture      | 7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          7 | Study Table         | Furniture      | 5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|         10 | Womens Jeans        | Clothing       | 1999.00 |             60 | FashionHub          | 2025-01-10   |
+|         11 | Running Shoes       | Footwear       | 2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|         13 | Mixer Grinder       | Home & Kitchen | 3999.00 |              9 | HomeEssentials      | 2025-01-15   |
++------------+---------------------+----------------+---------+----------------+---------------------+--------------+
+8 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers WHERE age BETWEEN 20 AND 30;
++-------------+---------------+------------------------+-----------+------+-------------------+
+| customer_id | customer_name | email                  | city      | age  | registration_date |
++-------------+---------------+------------------------+-----------+------+-------------------+
+|           1 | Arjun Reddy   | arjun.reddy@mail.com   | Hyderabad |   28 | 2025-01-02        |
+|           2 | Anita Sharma  | anita.sharma@mail.com  | Bangalore |   25 | 2025-01-03        |
+|           4 | Chetan Kumar  | chetan.kumar@mail.com  | Mysore    |   22 | 2025-01-07        |
+|           5 | Divya Nair    | divya.nair@mail.com    | Kochi     |   29 | 2025-01-09        |
+|           7 | Farhan Ali    | farhan.ali@mail.com    | Hyderabad |   27 | 2025-01-13        |
+|           8 | Gayatri Iyer  | gayatri.iyer@mail.com  | Chennai   |   24 | 2025-01-15        |
+|          10 | Isha Verma    | isha.verma@mail.com    | Delhi     |   30 | 2025-01-19        |
+|          11 | Karthik Menon | karthik.menon@mail.com | Mysore    |   26 | 2025-01-21        |
+|          14 | Neha Joshi    | neha.joshi@mail.com    | Mumbai    |   23 | 2025-01-27        |
++-------------+---------------+------------------------+-----------+------+-------------------+
+9 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products  WHERE supplier LIKE '%Tech%';
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC;
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 | FashionHub          | 2025-01-10   |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 | FashionHub          | 2025-01-10   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC;
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 | FashionHub          | 2025-01-10   |
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 | FashionHub          | 2025-01-10   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price DESC LIMIT 5;
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name  | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+|          2 | Laptop Pro 15 | Electronics | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          8 | Sofa Set      | Furniture   | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          1 | Smartphone X1 | Electronics | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          6 | Office Chair  | Furniture   |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          4 | Smart Watch   | Electronics |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
++------------+---------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY price ASC  LIMIT 5;
++------------+-------------------+----------------+---------+----------------+-----------------+--------------+
+| product_id | product_name      | category       | price   | stock_quantity | supplier        | created_date |
++------------+-------------------+----------------+---------+----------------+-----------------+--------------+
+|         14 | Notebook Pack     | Stationery     |  299.00 |            200 | PaperPlus       | 2025-01-18   |
+|         12 | Water Bottle      | Home & Kitchen |  499.00 |            150 | HomeEssentials  | 2025-01-15   |
+|          9 | Mens T-Shirt      | Clothing       |  799.00 |            100 | FashionHub      | 2025-01-10   |
+|         10 | Womens Jeans      | Clothing       | 1999.00 |             60 | FashionHub      | 2025-01-10   |
+|          5 | Bluetooth Speaker | Electronics    | 2499.00 |             30 | SoundTech India | 2025-01-05   |
++------------+-------------------+----------------+---------+----------------+-----------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM customers ORDER BY customer_name ASC;
++-------------+---------------+------------------------+------------+------+-------------------+
+| customer_id | customer_name | email                  | city       | age  | registration_date |
++-------------+---------------+------------------------+------------+------+-------------------+
+|           6 | Aman Gupta    | aman.gupta@mail.com    | Bangalore  |   35 | 2025-01-11        |
+|           2 | Anita Sharma  | anita.sharma@mail.com  | Bangalore  |   25 | 2025-01-03        |
+|           1 | Arjun Reddy   | arjun.reddy@mail.com   | Hyderabad  |   28 | 2025-01-02        |
+|           3 | Bhavya Rao    | bhavya.rao@mail.com    | Chennai    |   32 | 2025-01-05        |
+|           4 | Chetan Kumar  | chetan.kumar@mail.com  | Mysore     |   22 | 2025-01-07        |
+|           5 | Divya Nair    | divya.nair@mail.com    | Kochi      |   29 | 2025-01-09        |
+|           7 | Farhan Ali    | farhan.ali@mail.com    | Hyderabad  |   27 | 2025-01-13        |
+|           8 | Gayatri Iyer  | gayatri.iyer@mail.com  | Chennai    |   24 | 2025-01-15        |
+|           9 | Harish Patel  | harish.patel@mail.com  | Mumbai     |   41 | 2025-01-17        |
+|          10 | Isha Verma    | isha.verma@mail.com    | Delhi      |   30 | 2025-01-19        |
+|          11 | Karthik Menon | karthik.menon@mail.com | Mysore     |   26 | 2025-01-21        |
+|          12 | Lakshmi Devi  | lakshmi.devi@mail.com  | Vijayawada |   38 | 2025-01-23        |
+|          13 | Manoj Singh   | manoj.singh@mail.com   | Pune       |   45 | 2025-01-25        |
+|          14 | Neha Joshi    | neha.joshi@mail.com    | Mumbai     |   23 | 2025-01-27        |
+|          15 | Rahul Das     | rahul.das@mail.com     | Kolkata    |   33 | 2026-11-27        |
++-------------+---------------+------------------------+------------+------+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT * FROM sales ORDER BY sale_date DESC, sale_id DESC LIMIT 10;
++---------+-------------+------------+----------+--------------+--------------+------------+
+| sale_id | customer_id | product_id | quantity | total_amount | payment_mode | sale_date  |
++---------+-------------+------------+----------+--------------+--------------+------------+
+|      25 |           1 |          9 |        2 |      1598.00 | Cash         | 2025-07-05 |
+|      24 |           8 |          2 |        1 |     55999.00 | Credit Card  | 2025-06-28 |
+|      23 |           5 |         12 |        3 |      1497.00 | UPI          | 2025-06-21 |
+|      22 |          11 |          9 |        5 |      3995.00 | Cash         | 2025-06-14 |
+|      21 |          10 |          3 |        1 |      3499.00 | UPI          | 2025-06-07 |
+|      20 |           9 |          6 |        2 |     14998.00 | Net Banking  | 2025-06-01 |
+|      19 |           7 |         11 |        1 |      2999.00 | UPI          | 2025-05-23 |
+|      18 |           6 |         10 |        3 |      5997.00 | Debit Card   | 2025-05-16 |
+|      17 |           4 |          5 |        2 |      4998.00 | Cash         | 2025-05-09 |
+|      16 |           3 |          9 |        2 |      1598.00 | UPI          | 2025-05-02 |
++---------+-------------+------------+----------+--------------+--------------+------------+
+10 rows in set (0.00 sec)
+
+mysql> SELECT * FROM products ORDER BY stock_quantity ASC;
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category       | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 | Royal Furnishings   | 2025-01-08   |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 | HomeComfort Ltd     | 2025-01-06   |
+|          4 | Smart Watch         | Electronics    |  6999.00 |              8 | TechWorld Suppliers | 2025-01-03   |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 | HomeEssentials      | 2025-01-15   |
+|          2 | Laptop Pro 15       | Electronics    | 55999.00 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 | HomeComfort Ltd     | 2025-01-06   |
+|          1 | Smartphone X1       | Electronics    | 24999.00 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          5 | Bluetooth Speaker   | Electronics    |  2499.00 |             30 | SoundTech India     | 2025-01-05   |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 | SportsGear Co       | 2025-01-12   |
+|          3 | Wireless Headphones | Electronics    |  3499.00 |             40 | SoundTech India     | 2025-01-02   |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 | FashionHub          | 2025-01-10   |
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 | FashionHub          | 2025-01-10   |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 | HomeEssentials      | 2025-01-15   |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 | PaperPlus           | 2025-01-18   |
++------------+---------------------+----------------+----------+----------------+---------------------+--------------+
+14 rows in set (0.00 sec)
+
+mysql> SET SQL_SAFE_UPDATES = 0;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> UPDATE products SET price = 26999.00 WHERE product_id = 1;
+Query OK, 1 row affected (0.03 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE products SET price = price * 1.10 WHERE category = 'Electronics';
+Query OK, 5 rows affected (0.05 sec)
+Rows matched: 5  Changed: 5  Warnings: 0
+
+mysql> UPDATE products SET stock_quantity = 20 WHERE product_id = 4;
+Query OK, 1 row affected (0.05 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers SET city = 'Bangalore' WHERE customer_id = 1;
+Query OK, 1 row affected (0.00 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE customers SET email = 'anita.s@newmail.com' WHERE customer_id = 2;
+Query OK, 1 row affected (0.04 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE sales SET payment_mode = 'UPI' WHERE sale_id = 5;
+Query OK, 1 row affected (0.05 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT * FROM products WHERE category = 'Electronics';
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+| product_id | product_name        | category    | price    | stock_quantity | supplier            | created_date |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+|          1 | Smartphone X1       | Electronics | 29698.90 |             25 | TechWorld Suppliers | 2025-01-01   |
+|          2 | Laptop Pro 15       | Electronics | 61598.90 |             12 | TechNova Pvt Ltd    | 2025-01-01   |
+|          3 | Wireless Headphones | Electronics |  3848.90 |             40 | SoundTech India     | 2025-01-02   |
+|          4 | Smart Watch         | Electronics |  7698.90 |             20 | TechWorld Suppliers | 2025-01-03   |
+|          5 | Bluetooth Speaker   | Electronics |  2748.90 |             30 | SoundTech India     | 2025-01-05   |
++------------+---------------------+-------------+----------+----------------+---------------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> INSERT INTO products (product_id, product_name, category, price, stock_quantity, supplier)
+    -> VALUES (99, 'Temp Product', 'Test', 100.00, 1, 'Temp Supplier');
+Query OK, 1 row affected (0.00 sec)
+
+mysql> DELETE FROM products WHERE product_id = 99;
+Query OK, 1 row affected (0.03 sec)
+
+mysql> INSERT INTO customers (customer_id, customer_name, email, city, age)
+    -> VALUES (99, 'Temp Customer', 'temp@mail.com', 'Test City', 30);
+Query OK, 1 row affected (0.04 sec)
+
+mysql> SELECT * FROM sales WHERE customer_id = 99;
+Empty set (0.00 sec)
+
+mysql> DELETE FROM customers WHERE customer_id = 99;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> START TRANSACTION;
+Query OK, 0 rows affected (0.00 sec)
+
+mysql> ^C
+mysql> DELETE FROM sales WHERE sale_date < '2025-02-01';
+Query OK, 3 rows affected (0.05 sec)
+
+mysql> SELECT COUNT(*) AS sales_after_delete FROM sales;
++--------------------+
+| sales_after_delete |
++--------------------+
+|                 22 |
++--------------------+
+1 row in set (0.00 sec)
+
+mysql> ROLLBACK;
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> SELECT COUNT(*) AS sales_after_rollback FROM sales;
++----------------------+
+| sales_after_rollback |
++----------------------+
+|                   25 |
++----------------------+
+1 row in set (0.00 sec)
+
+mysql> ALTER TABLE products  ADD COLUMN discount_percentage DECIMAL(5,2) DEFAULT 0;
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE customers ADD COLUMN mobile_number VARCHAR(15);
+Query OK, 0 rows affected (0.04 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products  MODIFY COLUMN supplier VARCHAR(150);
+Query OK, 0 rows affected (0.07 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products  RENAME COLUMN created_date TO product_added_date;
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products  ADD COLUMN product_status VARCHAR(20) DEFAULT 'Active';
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products ADD COLUMN remarks VARCHAR(100);
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE products DROP COLUMN remarks;
+Query OK, 0 rows affected (0.05 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> DESCRIBE products;
++---------------------+---------------+------+-----+-----------+-------------------+
+| Field               | Type          | Null | Key | Default   | Extra             |
++---------------------+---------------+------+-----+-----------+-------------------+
+| product_id          | int           | NO   | PRI | NULL      |                   |
+| product_name        | varchar(100)  | NO   | UNI | NULL      |                   |
+| category            | varchar(50)   | NO   |     | NULL      |                   |
+| price               | decimal(10,2) | NO   |     | NULL      |                   |
+| stock_quantity      | int           | NO   |     | 0         |                   |
+| supplier            | varchar(150)  | YES  |     | NULL      |                   |
+| product_added_date  | date          | NO   |     | curdate() | DEFAULT_GENERATED |
+| discount_percentage | decimal(5,2)  | YES  |     | 0.00      |                   |
+| product_status      | varchar(20)   | YES  |     | Active    |                   |
++---------------------+---------------+------+-----+-----------+-------------------+
+9 rows in set (0.00 sec)
+
+mysql> DESCRIBE customers;
++-------------------+--------------+------+-----+-----------+-------------------+
+| Field             | Type         | Null | Key | Default   | Extra             |
++-------------------+--------------+------+-----+-----------+-------------------+
+| customer_id       | int          | NO   | PRI | NULL      |                   |
+| customer_name     | varchar(100) | NO   |     | NULL      |                   |
+| email             | varchar(100) | NO   | UNI | NULL      |                   |
+| city              | varchar(50)  | NO   |     | NULL      |                   |
+| age               | int          | YES  |     | NULL      |                   |
+| registration_date | date         | NO   |     | curdate() | DEFAULT_GENERATED |
+| mobile_number     | varchar(15)  | YES  |     | NULL      |                   |
++-------------------+--------------+------+-----+-----------+-------------------+
+7 rows in set (0.00 sec)
+
+mysql> SELECT COUNT(*)          AS total_products     FROM products;
++----------------+
+| total_products |
++----------------+
+|             14 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*)          AS total_customers    FROM customers;
++-----------------+
+| total_customers |
++-----------------+
+|              15 |
++-----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT COUNT(*)          AS total_sales        FROM sales;
++-------------+
+| total_sales |
++-------------+
+|          25 |
++-------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT SUM(total_amount) AS total_revenue      FROM sales;
++---------------+
+| total_revenue |
++---------------+
+|     294049.00 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(price)        AS average_price      FROM products;
++---------------+
+| average_price |
++---------------+
+|  11620.392857 |
++---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT product_name, price AS highest_price FROM products ORDER BY price DESC LIMIT 1;
++---------------+---------------+
+| product_name  | highest_price |
++---------------+---------------+
+| Laptop Pro 15 |      61598.90 |
++---------------+---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT product_name, price AS lowest_price  FROM products ORDER BY price ASC  LIMIT 1;
++---------------+--------------+
+| product_name  | lowest_price |
++---------------+--------------+
+| Notebook Pack |       299.00 |
++---------------+--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MAX(price) AS max_price, MIN(price) AS min_price FROM products;
++-----------+-----------+
+| max_price | min_price |
++-----------+-----------+
+|  61598.90 |    299.00 |
++-----------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT MAX(total_amount) AS highest_sale      FROM sales;
++--------------+
+| highest_sale |
++--------------+
+|     55999.00 |
++--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT SUM(quantity)     AS total_quantity_sold FROM sales;
++---------------------+
+| total_quantity_sold |
++---------------------+
+|                  51 |
++---------------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT AVG(total_amount) AS avg_sale_value    FROM sales;
++----------------+
+| avg_sale_value |
++----------------+
+|   11761.960000 |
++----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count FROM products GROUP BY category;
++----------------+---------------+
+| category       | product_count |
++----------------+---------------+
+| Electronics    |             5 |
+| Furniture      |             3 |
+| Clothing       |             2 |
+| Footwear       |             1 |
+| Home & Kitchen |             2 |
+| Stationery     |             1 |
++----------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT category, AVG(price) AS avg_price FROM products GROUP BY category;
++----------------+--------------+
+| category       | avg_price    |
++----------------+--------------+
+| Electronics    | 21118.900000 |
+| Furniture      | 15499.000000 |
+| Clothing       |  1399.000000 |
+| Footwear       |  2999.000000 |
+| Home & Kitchen |  2249.000000 |
+| Stationery     |   299.000000 |
++----------------+--------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT category, SUM(stock_quantity) AS total_stock FROM products GROUP BY category;
++----------------+-------------+
+| category       | total_stock |
++----------------+-------------+
+| Electronics    |         127 |
+| Furniture      |          25 |
+| Clothing       |         160 |
+| Footwear       |          35 |
+| Home & Kitchen |         159 |
+| Stationery     |         200 |
++----------------+-------------+
+6 rows in set (0.00 sec)
+
+mysql> SELECT p.category, SUM(s.total_amount) AS category_revenue
+    -> FROM sales s
+    -> INNER JOIN products p ON s.product_id = p.product_id
+    -> GROUP BY p.category;
++----------------+------------------+
+| category       | category_revenue |
++----------------+------------------+
+| Electronics    |        197487.00 |
+| Clothing       |         19583.00 |
+| Furniture      |         61495.00 |
+| Footwear       |          8997.00 |
+| Home & Kitchen |          6487.00 |
++----------------+------------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transactions FROM sales GROUP BY payment_mode;
++--------------+--------------+
+| payment_mode | transactions |
++--------------+--------------+
+| UPI          |           10 |
+| Credit Card  |            5 |
+| Net Banking  |            3 |
+| Cash         |            5 |
+| Debit Card   |            2 |
++--------------+--------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT product_id, SUM(quantity) AS total_quantity FROM sales GROUP BY product_id;
++------------+----------------+
+| product_id | total_quantity |
++------------+----------------+
+|          1 |              2 |
+|          3 |              4 |
+|          2 |              2 |
+|          9 |             12 |
+|          6 |              3 |
+|          4 |              2 |
+|         10 |              5 |
+|          5 |              3 |
+|          8 |              1 |
+|         11 |              3 |
+|         12 |             13 |
+|          7 |              1 |
++------------+----------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count
+    -> FROM products GROUP BY category HAVING COUNT(*) > 3;
++-------------+---------------+
+| category    | product_count |
++-------------+---------------+
+| Electronics |             5 |
++-------------+---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT product_id, SUM(quantity) AS total_sold
+    -> FROM sales GROUP BY product_id HAVING SUM(quantity) > 5;
++------------+------------+
+| product_id | total_sold |
++------------+------------+
+|          9 |         12 |
+|         12 |         13 |
++------------+------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transactions
+    -> FROM sales GROUP BY payment_mode HAVING COUNT(*) > 5;
++--------------+--------------+
+| payment_mode | transactions |
++--------------+--------------+
+| UPI          |           10 |
++--------------+--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.sale_id, s.quantity, s.total_amount, s.payment_mode, s.sale_date
+    -> FROM customers c
+    -> INNER JOIN sales s ON c.customer_id = s.customer_id;
++---------------+---------+----------+--------------+--------------+------------+
+| customer_name | sale_id | quantity | total_amount | payment_mode | sale_date  |
++---------------+---------+----------+--------------+--------------+------------+
+| Arjun Reddy   |       1 |        1 |     24999.00 | UPI          | 2025-01-05 |
+| Anita Sharma  |       2 |        2 |      6998.00 | Credit Card  | 2025-01-12 |
+| Bhavya Rao    |       3 |        1 |     55999.00 | Net Banking  | 2025-01-20 |
+| Chetan Kumar  |       4 |        3 |      2397.00 | Cash         | 2025-02-02 |
+| Divya Nair    |       5 |        1 |      7499.00 | UPI          | 2025-02-10 |
+| Aman Gupta    |       6 |        2 |     13998.00 | UPI          | 2025-02-18 |
+| Farhan Ali    |       7 |        2 |      3998.00 | UPI          | 2025-02-25 |
+| Gayatri Iyer  |       8 |        1 |      2499.00 | Credit Card  | 2025-03-03 |
+| Harish Patel  |       9 |        1 |     32999.00 | Net Banking  | 2025-03-09 |
+| Isha Verma    |      10 |        2 |      5998.00 | Debit Card   | 2025-03-15 |
+| Karthik Menon |      11 |        6 |      2994.00 | Cash         | 2025-03-22 |
+| Lakshmi Devi  |      12 |        1 |      5999.00 | UPI          | 2025-04-01 |
+| Manoj Singh   |      13 |        1 |      3499.00 | Credit Card  | 2025-04-08 |
+| Arjun Reddy   |      14 |        4 |      1996.00 | UPI          | 2025-04-14 |
+| Anita Sharma  |      15 |        1 |     24999.00 | Credit Card  | 2025-04-20 |
+| Bhavya Rao    |      16 |        2 |      1598.00 | UPI          | 2025-05-02 |
+| Chetan Kumar  |      17 |        2 |      4998.00 | Cash         | 2025-05-09 |
+| Aman Gupta    |      18 |        3 |      5997.00 | Debit Card   | 2025-05-16 |
+| Farhan Ali    |      19 |        1 |      2999.00 | UPI          | 2025-05-23 |
+| Harish Patel  |      20 |        2 |     14998.00 | Net Banking  | 2025-06-01 |
+| Isha Verma    |      21 |        1 |      3499.00 | UPI          | 2025-06-07 |
+| Karthik Menon |      22 |        5 |      3995.00 | Cash         | 2025-06-14 |
+| Divya Nair    |      23 |        3 |      1497.00 | UPI          | 2025-06-21 |
+| Gayatri Iyer  |      24 |        1 |     55999.00 | Credit Card  | 2025-06-28 |
+| Arjun Reddy   |      25 |        2 |      1598.00 | Cash         | 2025-07-05 |
++---------------+---------+----------+--------------+--------------+------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, s.quantity
+    -> FROM products p
+    -> INNER JOIN sales s ON p.product_id = s.product_id;
++---------------------+----------+
+| product_name        | quantity |
++---------------------+----------+
+| Smartphone X1       |        1 |
+| Wireless Headphones |        2 |
+| Laptop Pro 15       |        1 |
+| Mens T-Shirt        |        3 |
+| Office Chair        |        1 |
+| Smart Watch         |        2 |
+| Womens Jeans        |        2 |
+| Bluetooth Speaker   |        1 |
+| Sofa Set            |        1 |
+| Running Shoes       |        2 |
+| Water Bottle        |        6 |
+| Study Table         |        1 |
+| Wireless Headphones |        1 |
+| Water Bottle        |        4 |
+| Smartphone X1       |        1 |
+| Mens T-Shirt        |        2 |
+| Bluetooth Speaker   |        2 |
+| Womens Jeans        |        3 |
+| Running Shoes       |        1 |
+| Office Chair        |        2 |
+| Wireless Headphones |        1 |
+| Mens T-Shirt        |        5 |
+| Water Bottle        |        3 |
+| Laptop Pro 15       |        1 |
+| Mens T-Shirt        |        2 |
++---------------------+----------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, p.product_name, s.total_amount
+    -> FROM sales s
+    -> INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products  p ON s.product_id  = p.product_id;
++---------------+---------------------+--------------+
+| customer_name | product_name        | total_amount |
++---------------+---------------------+--------------+
+| Arjun Reddy   | Smartphone X1       |     24999.00 |
+| Anita Sharma  | Wireless Headphones |      6998.00 |
+| Bhavya Rao    | Laptop Pro 15       |     55999.00 |
+| Chetan Kumar  | Mens T-Shirt        |      2397.00 |
+| Divya Nair    | Office Chair        |      7499.00 |
+| Aman Gupta    | Smart Watch         |     13998.00 |
+| Farhan Ali    | Womens Jeans        |      3998.00 |
+| Gayatri Iyer  | Bluetooth Speaker   |      2499.00 |
+| Harish Patel  | Sofa Set            |     32999.00 |
+| Isha Verma    | Running Shoes       |      5998.00 |
+| Karthik Menon | Water Bottle        |      2994.00 |
+| Lakshmi Devi  | Study Table         |      5999.00 |
+| Manoj Singh   | Wireless Headphones |      3499.00 |
+| Arjun Reddy   | Water Bottle        |      1996.00 |
+| Anita Sharma  | Smartphone X1       |     24999.00 |
+| Bhavya Rao    | Mens T-Shirt        |      1598.00 |
+| Chetan Kumar  | Bluetooth Speaker   |      4998.00 |
+| Aman Gupta    | Womens Jeans        |      5997.00 |
+| Farhan Ali    | Running Shoes       |      2999.00 |
+| Harish Patel  | Office Chair        |     14998.00 |
+| Isha Verma    | Wireless Headphones |      3499.00 |
+| Karthik Menon | Mens T-Shirt        |      3995.00 |
+| Divya Nair    | Water Bottle        |      1497.00 |
+| Gayatri Iyer  | Laptop Pro 15       |     55999.00 |
+| Arjun Reddy   | Mens T-Shirt        |      1598.00 |
++---------------+---------------------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT DISTINCT c.customer_name, p.product_name
+    -> FROM sales s
+    -> INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products  p ON s.product_id  = p.product_id
+    -> ORDER BY c.customer_name;
++---------------+---------------------+
+| customer_name | product_name        |
++---------------+---------------------+
+| Aman Gupta    | Smart Watch         |
+| Aman Gupta    | Womens Jeans        |
+| Anita Sharma  | Wireless Headphones |
+| Anita Sharma  | Smartphone X1       |
+| Arjun Reddy   | Smartphone X1       |
+| Arjun Reddy   | Water Bottle        |
+| Arjun Reddy   | Mens T-Shirt        |
+| Bhavya Rao    | Laptop Pro 15       |
+| Bhavya Rao    | Mens T-Shirt        |
+| Chetan Kumar  | Mens T-Shirt        |
+| Chetan Kumar  | Bluetooth Speaker   |
+| Divya Nair    | Office Chair        |
+| Divya Nair    | Water Bottle        |
+| Farhan Ali    | Womens Jeans        |
+| Farhan Ali    | Running Shoes       |
+| Gayatri Iyer  | Bluetooth Speaker   |
+| Gayatri Iyer  | Laptop Pro 15       |
+| Harish Patel  | Sofa Set            |
+| Harish Patel  | Office Chair        |
+| Isha Verma    | Running Shoes       |
+| Isha Verma    | Wireless Headphones |
+| Karthik Menon | Water Bottle        |
+| Karthik Menon | Mens T-Shirt        |
+| Lakshmi Devi  | Study Table         |
+| Manoj Singh   | Wireless Headphones |
++---------------+---------------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_id, c.customer_name, s.sale_id, s.total_amount
+    -> FROM customers c
+    -> LEFT JOIN sales s ON c.customer_id = s.customer_id;
++-------------+---------------+---------+--------------+
+| customer_id | customer_name | sale_id | total_amount |
++-------------+---------------+---------+--------------+
+|           1 | Arjun Reddy   |      25 |      1598.00 |
+|           1 | Arjun Reddy   |      14 |      1996.00 |
+|           1 | Arjun Reddy   |       1 |     24999.00 |
+|           2 | Anita Sharma  |      15 |     24999.00 |
+|           2 | Anita Sharma  |       2 |      6998.00 |
+|           3 | Bhavya Rao    |      16 |      1598.00 |
+|           3 | Bhavya Rao    |       3 |     55999.00 |
+|           4 | Chetan Kumar  |      17 |      4998.00 |
+|           4 | Chetan Kumar  |       4 |      2397.00 |
+|           5 | Divya Nair    |      23 |      1497.00 |
+|           5 | Divya Nair    |       5 |      7499.00 |
+|           6 | Aman Gupta    |      18 |      5997.00 |
+|           6 | Aman Gupta    |       6 |     13998.00 |
+|           7 | Farhan Ali    |      19 |      2999.00 |
+|           7 | Farhan Ali    |       7 |      3998.00 |
+|           8 | Gayatri Iyer  |      24 |     55999.00 |
+|           8 | Gayatri Iyer  |       8 |      2499.00 |
+|           9 | Harish Patel  |      20 |     14998.00 |
+|           9 | Harish Patel  |       9 |     32999.00 |
+|          10 | Isha Verma    |      21 |      3499.00 |
+|          10 | Isha Verma    |      10 |      5998.00 |
+|          11 | Karthik Menon |      22 |      3995.00 |
+|          11 | Karthik Menon |      11 |      2994.00 |
+|          12 | Lakshmi Devi  |      12 |      5999.00 |
+|          13 | Manoj Singh   |      13 |      3499.00 |
+|          14 | Neha Joshi    |    NULL |         NULL |
+|          15 | Rahul Das     |    NULL |         NULL |
++-------------+---------------+---------+--------------+
+27 rows in set (0.00 sec)
+
+mysql> SELECT p.product_id, p.product_name, s.sale_id, s.quantity
+    -> FROM products p
+    -> LEFT JOIN sales s ON p.product_id = s.product_id;
++------------+---------------------+---------+----------+
+| product_id | product_name        | sale_id | quantity |
++------------+---------------------+---------+----------+
+|          5 | Bluetooth Speaker   |      17 |        2 |
+|          5 | Bluetooth Speaker   |       8 |        1 |
+|          2 | Laptop Pro 15       |      24 |        1 |
+|          2 | Laptop Pro 15       |       3 |        1 |
+|          9 | Mens T-Shirt        |      25 |        2 |
+|          9 | Mens T-Shirt        |      22 |        5 |
+|          9 | Mens T-Shirt        |      16 |        2 |
+|          9 | Mens T-Shirt        |       4 |        3 |
+|         13 | Mixer Grinder       |    NULL |     NULL |
+|         14 | Notebook Pack       |    NULL |     NULL |
+|          6 | Office Chair        |      20 |        2 |
+|          6 | Office Chair        |       5 |        1 |
+|         11 | Running Shoes       |      19 |        1 |
+|         11 | Running Shoes       |      10 |        2 |
+|          4 | Smart Watch         |       6 |        2 |
+|          1 | Smartphone X1       |      15 |        1 |
+|          1 | Smartphone X1       |       1 |        1 |
+|          8 | Sofa Set            |       9 |        1 |
+|          7 | Study Table         |      12 |        1 |
+|         12 | Water Bottle        |      23 |        3 |
+|         12 | Water Bottle        |      14 |        4 |
+|         12 | Water Bottle        |      11 |        6 |
+|          3 | Wireless Headphones |      21 |        1 |
+|          3 | Wireless Headphones |      13 |        1 |
+|          3 | Wireless Headphones |       2 |        2 |
+|         10 | Womens Jeans        |      18 |        3 |
+|         10 | Womens Jeans        |       7 |        2 |
++------------+---------------------+---------+----------+
+27 rows in set (0.00 sec)
+
+mysql> SELECT s.sale_id, s.total_amount, s.payment_mode, c.customer_id, c.customer_name, c.city
+    -> FROM sales s
+    -> RIGHT JOIN customers c ON s.customer_id = c.customer_id;
++---------+--------------+--------------+-------------+---------------+------------+
+| sale_id | total_amount | payment_mode | customer_id | customer_name | city       |
++---------+--------------+--------------+-------------+---------------+------------+
+|      25 |      1598.00 | Cash         |           1 | Arjun Reddy   | Bangalore  |
+|      14 |      1996.00 | UPI          |           1 | Arjun Reddy   | Bangalore  |
+|       1 |     24999.00 | UPI          |           1 | Arjun Reddy   | Bangalore  |
+|      15 |     24999.00 | Credit Card  |           2 | Anita Sharma  | Bangalore  |
+|       2 |      6998.00 | Credit Card  |           2 | Anita Sharma  | Bangalore  |
+|      16 |      1598.00 | UPI          |           3 | Bhavya Rao    | Chennai    |
+|       3 |     55999.00 | Net Banking  |           3 | Bhavya Rao    | Chennai    |
+|      17 |      4998.00 | Cash         |           4 | Chetan Kumar  | Mysore     |
+|       4 |      2397.00 | Cash         |           4 | Chetan Kumar  | Mysore     |
+|      23 |      1497.00 | UPI          |           5 | Divya Nair    | Kochi      |
+|       5 |      7499.00 | UPI          |           5 | Divya Nair    | Kochi      |
+|      18 |      5997.00 | Debit Card   |           6 | Aman Gupta    | Bangalore  |
+|       6 |     13998.00 | UPI          |           6 | Aman Gupta    | Bangalore  |
+|      19 |      2999.00 | UPI          |           7 | Farhan Ali    | Hyderabad  |
+|       7 |      3998.00 | UPI          |           7 | Farhan Ali    | Hyderabad  |
+|      24 |     55999.00 | Credit Card  |           8 | Gayatri Iyer  | Chennai    |
+|       8 |      2499.00 | Credit Card  |           8 | Gayatri Iyer  | Chennai    |
+|      20 |     14998.00 | Net Banking  |           9 | Harish Patel  | Mumbai     |
+|       9 |     32999.00 | Net Banking  |           9 | Harish Patel  | Mumbai     |
+|      21 |      3499.00 | UPI          |          10 | Isha Verma    | Delhi      |
+|      10 |      5998.00 | Debit Card   |          10 | Isha Verma    | Delhi      |
+|      22 |      3995.00 | Cash         |          11 | Karthik Menon | Mysore     |
+|      11 |      2994.00 | Cash         |          11 | Karthik Menon | Mysore     |
+|      12 |      5999.00 | UPI          |          12 | Lakshmi Devi  | Vijayawada |
+|      13 |      3499.00 | Credit Card  |          13 | Manoj Singh   | Pune       |
+|    NULL |         NULL | NULL         |          14 | Neha Joshi    | Mumbai     |
+|    NULL |         NULL | NULL         |          15 | Rahul Das     | Kolkata    |
++---------+--------------+--------------+-------------+---------------+------------+
+27 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, p.product_name, p.category, s.quantity, s.payment_mode, s.total_amount
+    -> FROM sales s
+    -> INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products  p ON s.product_id  = p.product_id
+    -> ORDER BY s.sale_id;
++---------------+---------------------+----------------+----------+--------------+--------------+
+| customer_name | product_name        | category       | quantity | payment_mode | total_amount |
++---------------+---------------------+----------------+----------+--------------+--------------+
+| Arjun Reddy   | Smartphone X1       | Electronics    |        1 | UPI          |     24999.00 |
+| Anita Sharma  | Wireless Headphones | Electronics    |        2 | Credit Card  |      6998.00 |
+| Bhavya Rao    | Laptop Pro 15       | Electronics    |        1 | Net Banking  |     55999.00 |
+| Chetan Kumar  | Mens T-Shirt        | Clothing       |        3 | Cash         |      2397.00 |
+| Divya Nair    | Office Chair        | Furniture      |        1 | UPI          |      7499.00 |
+| Aman Gupta    | Smart Watch         | Electronics    |        2 | UPI          |     13998.00 |
+| Farhan Ali    | Womens Jeans        | Clothing       |        2 | UPI          |      3998.00 |
+| Gayatri Iyer  | Bluetooth Speaker   | Electronics    |        1 | Credit Card  |      2499.00 |
+| Harish Patel  | Sofa Set            | Furniture      |        1 | Net Banking  |     32999.00 |
+| Isha Verma    | Running Shoes       | Footwear       |        2 | Debit Card   |      5998.00 |
+| Karthik Menon | Water Bottle        | Home & Kitchen |        6 | Cash         |      2994.00 |
+| Lakshmi Devi  | Study Table         | Furniture      |        1 | UPI          |      5999.00 |
+| Manoj Singh   | Wireless Headphones | Electronics    |        1 | Credit Card  |      3499.00 |
+| Arjun Reddy   | Water Bottle        | Home & Kitchen |        4 | UPI          |      1996.00 |
+| Anita Sharma  | Smartphone X1       | Electronics    |        1 | Credit Card  |     24999.00 |
+| Bhavya Rao    | Mens T-Shirt        | Clothing       |        2 | UPI          |      1598.00 |
+| Chetan Kumar  | Bluetooth Speaker   | Electronics    |        2 | Cash         |      4998.00 |
+| Aman Gupta    | Womens Jeans        | Clothing       |        3 | Debit Card   |      5997.00 |
+| Farhan Ali    | Running Shoes       | Footwear       |        1 | UPI          |      2999.00 |
+| Harish Patel  | Office Chair        | Furniture      |        2 | Net Banking  |     14998.00 |
+| Isha Verma    | Wireless Headphones | Electronics    |        1 | UPI          |      3499.00 |
+| Karthik Menon | Mens T-Shirt        | Clothing       |        5 | Cash         |      3995.00 |
+| Divya Nair    | Water Bottle        | Home & Kitchen |        3 | UPI          |      1497.00 |
+| Gayatri Iyer  | Laptop Pro 15       | Electronics    |        1 | Credit Card  |     55999.00 |
+| Arjun Reddy   | Mens T-Shirt        | Clothing       |        2 | Cash         |      1598.00 |
++---------------+---------------------+----------------+----------+--------------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT product_id, product_name, category, price, stock_quantity FROM products ORDER BY category, product_name;
++------------+---------------------+----------------+----------+----------------+
+| product_id | product_name        | category       | price    | stock_quantity |
++------------+---------------------+----------------+----------+----------------+
+|          9 | Mens T-Shirt        | Clothing       |   799.00 |            100 |
+|         10 | Womens Jeans        | Clothing       |  1999.00 |             60 |
+|          5 | Bluetooth Speaker   | Electronics    |  2748.90 |             30 |
+|          2 | Laptop Pro 15       | Electronics    | 61598.90 |             12 |
+|          4 | Smart Watch         | Electronics    |  7698.90 |             20 |
+|          1 | Smartphone X1       | Electronics    | 29698.90 |             25 |
+|          3 | Wireless Headphones | Electronics    |  3848.90 |             40 |
+|         11 | Running Shoes       | Footwear       |  2999.00 |             35 |
+|          6 | Office Chair        | Furniture      |  7499.00 |             15 |
+|          8 | Sofa Set            | Furniture      | 32999.00 |              4 |
+|          7 | Study Table         | Furniture      |  5999.00 |              6 |
+|         13 | Mixer Grinder       | Home & Kitchen |  3999.00 |              9 |
+|         12 | Water Bottle        | Home & Kitchen |   499.00 |            150 |
+|         14 | Notebook Pack       | Stationery     |   299.00 |            200 |
++------------+---------------------+----------------+----------+----------------+
+14 rows in set (0.00 sec)
+
+mysql> SELECT product_id, product_name, stock_quantity FROM products WHERE stock_quantity < 10 ORDER BY stock_quantity;
++------------+---------------+----------------+
+| product_id | product_name  | stock_quantity |
++------------+---------------+----------------+
+|          8 | Sofa Set      |              4 |
+|          7 | Study Table   |              6 |
+|         13 | Mixer Grinder |              9 |
++------------+---------------+----------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT category, COUNT(*) AS product_count FROM products GROUP BY category ORDER BY product_count DESC;
++----------------+---------------+
+| category       | product_count |
++----------------+---------------+
+| Electronics    |             5 |
+| Furniture      |             3 |
+| Clothing       |             2 |
+| Home & Kitchen |             2 |
+| Footwear       |             1 |
+| Stationery     |             1 |
++----------------+---------------+
+6 rows in set (0.00 sec)
+
+mysql> (SELECT 'Highest Priced' AS price_type, product_name, price FROM products ORDER BY price DESC LIMIT 1)
+    -> UNION ALL
+    -> (SELECT 'Lowest Priced',  product_name, price FROM products ORDER BY price ASC LIMIT 1);
++----------------+---------------+----------+
+| price_type     | product_name  | price    |
++----------------+---------------+----------+
+| Highest Priced | Laptop Pro 15 | 61598.90 |
+| Lowest Priced  | Notebook Pack |   299.00 |
++----------------+---------------+----------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT customer_id, customer_name, email, city, age, registration_date FROM customers;
++-------------+---------------+------------------------+------------+------+-------------------+
+| customer_id | customer_name | email                  | city       | age  | registration_date |
++-------------+---------------+------------------------+------------+------+-------------------+
+|           1 | Arjun Reddy   | arjun.reddy@mail.com   | Bangalore  |   28 | 2025-01-02        |
+|           2 | Anita Sharma  | anita.s@newmail.com    | Bangalore  |   25 | 2025-01-03        |
+|           3 | Bhavya Rao    | bhavya.rao@mail.com    | Chennai    |   32 | 2025-01-05        |
+|           4 | Chetan Kumar  | chetan.kumar@mail.com  | Mysore     |   22 | 2025-01-07        |
+|           5 | Divya Nair    | divya.nair@mail.com    | Kochi      |   29 | 2025-01-09        |
+|           6 | Aman Gupta    | aman.gupta@mail.com    | Bangalore  |   35 | 2025-01-11        |
+|           7 | Farhan Ali    | farhan.ali@mail.com    | Hyderabad  |   27 | 2025-01-13        |
+|           8 | Gayatri Iyer  | gayatri.iyer@mail.com  | Chennai    |   24 | 2025-01-15        |
+|           9 | Harish Patel  | harish.patel@mail.com  | Mumbai     |   41 | 2025-01-17        |
+|          10 | Isha Verma    | isha.verma@mail.com    | Delhi      |   30 | 2025-01-19        |
+|          11 | Karthik Menon | karthik.menon@mail.com | Mysore     |   26 | 2025-01-21        |
+|          12 | Lakshmi Devi  | lakshmi.devi@mail.com  | Vijayawada |   38 | 2025-01-23        |
+|          13 | Manoj Singh   | manoj.singh@mail.com   | Pune       |   45 | 2025-01-25        |
+|          14 | Neha Joshi    | neha.joshi@mail.com    | Mumbai     |   23 | 2025-01-27        |
+|          15 | Rahul Das     | rahul.das@mail.com     | Kolkata    |   33 | 2026-11-27        |
++-------------+---------------+------------------------+------------+------+-------------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT s.sale_id, s.sale_date, c.customer_name, p.product_name, p.category,
+    ->        s.quantity, s.payment_mode, s.total_amount
+    -> FROM sales s
+    -> INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> INNER JOIN products  p ON s.product_id  = p.product_id
+    -> ORDER BY s.sale_date;
++---------+------------+---------------+---------------------+----------------+----------+--------------+--------------+
+| sale_id | sale_date  | customer_name | product_name        | category       | quantity | payment_mode | total_amount |
++---------+------------+---------------+---------------------+----------------+----------+--------------+--------------+
+|       1 | 2025-01-05 | Arjun Reddy   | Smartphone X1       | Electronics    |        1 | UPI          |     24999.00 |
+|       2 | 2025-01-12 | Anita Sharma  | Wireless Headphones | Electronics    |        2 | Credit Card  |      6998.00 |
+|       3 | 2025-01-20 | Bhavya Rao    | Laptop Pro 15       | Electronics    |        1 | Net Banking  |     55999.00 |
+|       4 | 2025-02-02 | Chetan Kumar  | Mens T-Shirt        | Clothing       |        3 | Cash         |      2397.00 |
+|       5 | 2025-02-10 | Divya Nair    | Office Chair        | Furniture      |        1 | UPI          |      7499.00 |
+|       6 | 2025-02-18 | Aman Gupta    | Smart Watch         | Electronics    |        2 | UPI          |     13998.00 |
+|       7 | 2025-02-25 | Farhan Ali    | Womens Jeans        | Clothing       |        2 | UPI          |      3998.00 |
+|       8 | 2025-03-03 | Gayatri Iyer  | Bluetooth Speaker   | Electronics    |        1 | Credit Card  |      2499.00 |
+|       9 | 2025-03-09 | Harish Patel  | Sofa Set            | Furniture      |        1 | Net Banking  |     32999.00 |
+|      10 | 2025-03-15 | Isha Verma    | Running Shoes       | Footwear       |        2 | Debit Card   |      5998.00 |
+|      11 | 2025-03-22 | Karthik Menon | Water Bottle        | Home & Kitchen |        6 | Cash         |      2994.00 |
+|      12 | 2025-04-01 | Lakshmi Devi  | Study Table         | Furniture      |        1 | UPI          |      5999.00 |
+|      13 | 2025-04-08 | Manoj Singh   | Wireless Headphones | Electronics    |        1 | Credit Card  |      3499.00 |
+|      14 | 2025-04-14 | Arjun Reddy   | Water Bottle        | Home & Kitchen |        4 | UPI          |      1996.00 |
+|      15 | 2025-04-20 | Anita Sharma  | Smartphone X1       | Electronics    |        1 | Credit Card  |     24999.00 |
+|      16 | 2025-05-02 | Bhavya Rao    | Mens T-Shirt        | Clothing       |        2 | UPI          |      1598.00 |
+|      17 | 2025-05-09 | Chetan Kumar  | Bluetooth Speaker   | Electronics    |        2 | Cash         |      4998.00 |
+|      18 | 2025-05-16 | Aman Gupta    | Womens Jeans        | Clothing       |        3 | Debit Card   |      5997.00 |
+|      19 | 2025-05-23 | Farhan Ali    | Running Shoes       | Footwear       |        1 | UPI          |      2999.00 |
+|      20 | 2025-06-01 | Harish Patel  | Office Chair        | Furniture      |        2 | Net Banking  |     14998.00 |
+|      21 | 2025-06-07 | Isha Verma    | Wireless Headphones | Electronics    |        1 | UPI          |      3499.00 |
+|      22 | 2025-06-14 | Karthik Menon | Mens T-Shirt        | Clothing       |        5 | Cash         |      3995.00 |
+|      23 | 2025-06-21 | Divya Nair    | Water Bottle        | Home & Kitchen |        3 | UPI          |      1497.00 |
+|      24 | 2025-06-28 | Gayatri Iyer  | Laptop Pro 15       | Electronics    |        1 | Credit Card  |     55999.00 |
+|      25 | 2025-07-05 | Arjun Reddy   | Mens T-Shirt        | Clothing       |        2 | Cash         |      1598.00 |
++---------+------------+---------------+---------------------+----------------+----------+--------------+--------------+
+25 rows in set (0.00 sec)
+
+mysql> SELECT COUNT(*) AS total_transactions, SUM(quantity) AS units_sold,
+    ->        SUM(total_amount) AS total_revenue
+    -> FROM sales;
++--------------------+------------+---------------+
+| total_transactions | units_sold | total_revenue |
++--------------------+------------+---------------+
+|                 25 |         51 |     294049.00 |
++--------------------+------------+---------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT payment_mode, COUNT(*) AS transactions, SUM(total_amount) AS total_sales
+    -> FROM sales GROUP BY payment_mode ORDER BY total_sales DESC;
++--------------+--------------+-------------+
+| payment_mode | transactions | total_sales |
++--------------+--------------+-------------+
+| Net Banking  |            3 |   103996.00 |
+| Credit Card  |            5 |    93994.00 |
+| UPI          |           10 |    68082.00 |
+| Cash         |            5 |    15982.00 |
+| Debit Card   |            2 |    11995.00 |
++--------------+--------------+-------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS total_quantity_sold
+    -> FROM sales s
+    -> INNER JOIN products p ON s.product_id = p.product_id
+    -> GROUP BY p.product_id, p.product_name
+    -> ORDER BY total_quantity_sold DESC;
++---------------------+---------------------+
+| product_name        | total_quantity_sold |
++---------------------+---------------------+
+| Water Bottle        |                  13 |
+| Mens T-Shirt        |                  12 |
+| Womens Jeans        |                   5 |
+| Wireless Headphones |                   4 |
+| Office Chair        |                   3 |
+| Bluetooth Speaker   |                   3 |
+| Running Shoes       |                   3 |
+| Smartphone X1       |                   2 |
+| Laptop Pro 15       |                   2 |
+| Smart Watch         |                   2 |
+| Sofa Set            |                   1 |
+| Study Table         |                   1 |
++---------------------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, COUNT(s.sale_id) AS purchases,
+    ->        COALESCE(SUM(s.total_amount), 0) AS total_spent
+    -> FROM customers c
+    -> LEFT JOIN sales s ON c.customer_id = s.customer_id
+    -> GROUP BY c.customer_id, c.customer_name
+    -> ORDER BY total_spent DESC;
++---------------+-----------+-------------+
+| customer_name | purchases | total_spent |
++---------------+-----------+-------------+
+| Gayatri Iyer  |         2 |    58498.00 |
+| Bhavya Rao    |         2 |    57597.00 |
+| Harish Patel  |         2 |    47997.00 |
+| Anita Sharma  |         2 |    31997.00 |
+| Arjun Reddy   |         3 |    28593.00 |
+| Aman Gupta    |         2 |    19995.00 |
+| Isha Verma    |         2 |     9497.00 |
+| Divya Nair    |         2 |     8996.00 |
+| Chetan Kumar  |         2 |     7395.00 |
+| Farhan Ali    |         2 |     6997.00 |
+| Karthik Menon |         2 |     6989.00 |
+| Lakshmi Devi  |         1 |     5999.00 |
+| Manoj Singh   |         1 |     3499.00 |
+| Neha Joshi    |         0 |        0.00 |
+| Rahul Das     |         0 |        0.00 |
++---------------+-----------+-------------+
+15 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.total_amount) AS revenue
+    -> FROM sales s INNER JOIN products p ON s.product_id = p.product_id
+    -> GROUP BY p.product_id, p.product_name
+    -> ORDER BY revenue DESC LIMIT 1;
++---------------+-----------+
+| product_name  | revenue   |
++---------------+-----------+
+| Laptop Pro 15 | 111998.00 |
++---------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT c.customer_name, s.total_amount
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> ORDER BY s.total_amount DESC LIMIT 1;
++---------------+--------------+
+| customer_name | total_amount |
++---------------+--------------+
+| Bhavya Rao    |     55999.00 |
++---------------+--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT p.product_id, p.product_name
+    -> FROM products p LEFT JOIN sales s ON p.product_id = s.product_id
+    -> WHERE s.sale_id IS NULL;
++------------+---------------+
+| product_id | product_name  |
++------------+---------------+
+|         13 | Mixer Grinder |
+|         14 | Notebook Pack |
++------------+---------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_id, c.customer_name
+    -> FROM customers c LEFT JOIN sales s ON c.customer_id = s.customer_id
+    -> WHERE s.sale_id IS NULL;
++-------------+---------------+
+| customer_id | customer_name |
++-------------+---------------+
+|          14 | Neha Joshi    |
+|          15 | Rahul Das     |
++-------------+---------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT p.category, SUM(s.total_amount) AS revenue
+    -> FROM sales s INNER JOIN products p ON s.product_id = p.product_id
+    -> GROUP BY p.category
+    -> ORDER BY revenue DESC LIMIT 1;
++-------------+-----------+
+| category    | revenue   |
++-------------+-----------+
+| Electronics | 197487.00 |
++-------------+-----------+
+1 row in set (0.00 sec)
+
+mysql> SELECT product_name, stock_quantity FROM products WHERE stock_quantity < 5;
++--------------+----------------+
+| product_name | stock_quantity |
++--------------+----------------+
+| Sofa Set     |              4 |
++--------------+----------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT payment_mode, SUM(total_amount) AS revenue FROM sales GROUP BY payment_mode;
++--------------+-----------+
+| payment_mode | revenue   |
++--------------+-----------+
+| UPI          |  68082.00 |
+| Credit Card  |  93994.00 |
+| Net Banking  | 103996.00 |
+| Cash         |  15982.00 |
+| Debit Card   |  11995.00 |
++--------------+-----------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT p.product_name, SUM(s.quantity) AS total_quantity
+    -> FROM sales s INNER JOIN products p ON s.product_id = p.product_id
+    -> GROUP BY p.product_id, p.product_name
+    -> ORDER BY total_quantity DESC LIMIT 5;
++---------------------+----------------+
+| product_name        | total_quantity |
++---------------------+----------------+
+| Water Bottle        |             13 |
+| Mens T-Shirt        |             12 |
+| Womens Jeans        |              5 |
+| Wireless Headphones |              4 |
+| Bluetooth Speaker   |              3 |
++---------------------+----------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT c.customer_name, COUNT(DISTINCT s.product_id) AS product_types
+    -> FROM sales s INNER JOIN customers c ON s.customer_id = c.customer_id
+    -> GROUP BY c.customer_id, c.customer_name
+    -> HAVING COUNT(DISTINCT s.product_id) > 1;
++---------------+---------------+
+| customer_name | product_types |
++---------------+---------------+
+| Arjun Reddy   |             3 |
+| Anita Sharma  |             2 |
+| Bhavya Rao    |             2 |
+| Chetan Kumar  |             2 |
+| Divya Nair    |             2 |
+| Aman Gupta    |             2 |
+| Farhan Ali    |             2 |
+| Gayatri Iyer  |             2 |
+| Harish Patel  |             2 |
+| Isha Verma    |             2 |
+| Karthik Menon |             2 |
++---------------+---------------+
+11 rows in set (0.05 sec)
+
+mysql> SELECT DATE_FORMAT(sale_date, '%Y-%m') AS sale_month,
+    ->        COUNT(*)           AS transactions,
+    ->        SUM(quantity)      AS units_sold,
+    ->        SUM(total_amount)  AS monthly_revenue,
+    ->        AVG(total_amount)  AS avg_transaction
+    -> FROM sales
+    -> GROUP BY DATE_FORMAT(sale_date, '%Y-%m')
+    -> ORDER BY sale_month;
++------------+--------------+------------+-----------------+-----------------+
+| sale_month | transactions | units_sold | monthly_revenue | avg_transaction |
++------------+--------------+------------+-----------------+-----------------+
+| 2025-01    |            3 |          4 |        87996.00 |    29332.000000 |
+| 2025-02    |            4 |          8 |        27892.00 |     6973.000000 |
+| 2025-03    |            4 |         10 |        44490.00 |    11122.500000 |
+| 2025-04    |            4 |          7 |        36493.00 |     9123.250000 |
+| 2025-05    |            4 |          8 |        15592.00 |     3898.000000 |
+| 2025-06    |            5 |         12 |        79988.00 |    15997.600000 |
+| 2025-07    |            1 |          2 |         1598.00 |     1598.000000 |
++------------+--------------+------------+-----------------+-----------------+
